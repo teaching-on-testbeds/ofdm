@@ -7,9 +7,30 @@ In this experiment, rather than sending a signal on a *single* narrowband "carri
 - how a real frequency offset between transmitter and receiver breaks that, and why this depends on the subcarrier spacing
 
 
-It should take about 60-120 minutes to run this experiment, but you will need to have reserved that time in advance. This experiment uses wireless resources  - specifically, the sb5 sandbox at [COSMOS](http://cosmos-lab.org) - and you can only use wireless resources during a reservation.
+It should take about 60-120 minutes to run this experiment.
 
-To run this experiment, you will need a COSMOS account, and you will need to have joined a project. You should have already uploaded your SSH keys to your profile. (If you haven't used COSMOS before, you may want to first go through [Hello, COSMOS](https://ffund.github.io/hello-opencode/).) Finally, you must have reserved time on the sandbox, and you must run this experiment during your reserved time.
+You can run this experiment on COSMOS or on POWDER. Refer to the testbed-specific prerequisites listed below.
+
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Prerequisites</h4>
+<p>To run this experiment on <a href="https://www.cosmos-lab.org/">COSMOS</a>, you will need an account, and you will need to have joined a project. You should have already uploaded your SSH keys to your profile. If you need help getting set up, see <a href="https://teaching-on-testbeds.github.io/hello-cosmos/">Hello, COSMOS</a>.</p>
+  <p>This experiment uses the sb5 sandbox. You must reserve time on sb5 in advance, and you must run this experiment during your reserved time.</p>
+</div>
+
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Prerequisites</h4>
+<p>To run this experiment on <a href="https://www.powderwireless.net/">POWDER</a>, you will need an account, you will need to have <a href="https://docs.powderwireless.net/users.html">joined a project</a>, and you will need to have uploaded your SSH key to your profile.</p>
+  <p>You should also reserve a pair of radios in advance, for the time when you plan to run this experiment. To make a reservation, log in to the POWDER portal, open the "Experiments" menu, and click on <a href="https://www.powderwireless.net/resgroup.php">"Reserve Resources"</a>. Then:</p>
+<ul>
+<li>Select your project.</li>
+<li>Under "Cluster(s)", select "Emulab" and the first radio in the pair: <code>nuc1</code> or <code>nuc3</code>.</li>
+<li>Click on the + to add another row, and select "Emulab" and the second radio in the same pair: <code>nuc2</code> if you chose <code>nuc1</code>, or <code>nuc4</code> if you chose <code>nuc3</code>.</li>
+<li>Leave the "Frequency Range(s)" section empty, since nothing is transmitted over the air.</li>
+<li>Set the start and end of your reservation, and write a short reason.</li>
+<li>Click "Check", and if the radios are available at that time, submit your request.</li>
+</ul>
+<br>
+</div>
 
 - Skip to [Results](#results)
 - Skip to [Run my experiment](#run-my-experiment)
@@ -62,7 +83,7 @@ The signal is sent in frames, over and over. Each frame has:
 
 The transmitter and receiver are both realized using GNURadio "blocks", which are composed to form a signal processing pipeline.
 
-At the transmitter (`node1-2`):
+At the transmitter node:
 
 ```mermaid
 flowchart LR
@@ -72,7 +93,7 @@ flowchart LR
     D --> E["B210 radio"]
 ```
 
-At the receiver (`node1-1`):
+At the receiver node:
 
 ```mermaid
 flowchart LR
@@ -172,46 +193,70 @@ At 125 kS/s with N = 512, the same offset in Hz is ε ≈ 0.5. Without CFO corre
 
 ## Run my experiment
 
-### Reserve and image sb5
+To run this experiment, you will need two software-defined radios: a transmitter and a receiver. Follow the instructions for the testbed that you are using.
 
-Create a reservation for `sb5.cosmos-lab.org`. Once the reservation starts, connect to the console:
+### Set up testbed
 
-```bash
-# runs on your workstation
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Set up resources</h4>
+<p>We will use <code>node1-1</code> on sb5 as the receiver node and <code>node1-2</code> as the transmitter node. At your reserved time, open a terminal and connect to the console:</p>
+<pre><code># runs on your workstation
 ssh -i ~/.ssh/id_ed25519_cosmos YOUR_USERNAME@sb5.cosmos-lab.org
-```
-
-Load the Ubuntu 24.04 image on both nodes, turn them on, and wait about one minute for them to boot:
-
-```bash
-# runs on the sb5 console
+</code></pre>
+<br>
+  <p>Load the Ubuntu 24.04 image on both nodes, turn them on, and wait about one minute for them to boot:</p>
+<pre><code># runs on the sb5 console
 omf load -i ubuntu2404-uhd4.8-gr3.10.ndz -t node1-1,node1-2
 omf tell -a on -t node1-1,node1-2
-```
-
-Open two more terminals on your workstation and connect to the console in each. In one, connect to the receiver node:
-
-```bash
-# runs on the sb5 console
+</code></pre>
+<br>
+  <p>Open two more terminals on your workstation and connect to the console in each. In one, connect to the receiver node:</p>
+<pre><code># runs on the sb5 console
 ssh root@node1-1
-```
-
-and in the other, connect to the transmitter node:
-
-```bash
-# runs on the sb5 console
+</code></pre>
+<br>
+  <p>and in the other, connect to the transmitter node:</p>
+<pre><code># runs on the sb5 console
 ssh root@node1-2
-```
+</code></pre>
+<br>
+<p>If SSH refuses to connect because the "remote host identification has changed", the node was reimaged since you last used it. Remove the old key with <code>ssh-keygen -R node1-1</code> (or <code>node1-2</code>) on the console and try again.</p>
+</div>
 
-> [!NOTE]
-> If SSH refuses to connect because the "remote host identification has changed", the node was reimaged since you last used it. Remove the old key with `ssh-keygen -R node1-1` (or `node1-2`) on the console and try again.
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Set up resources</h4>
+<p>On POWDER, we will use two USRP B210 radios that are connected to each other by cable, so nothing is transmitted over the air.</p>
+  <p>Open this profile page, and click "Next":</p>
+  <p><a href="https://www.powderwireless.net/p/nyunetworks/two-b210-cable">https://www.powderwireless.net/p/nyunetworks/two-b210-cable</a></p>
+<p>There are two pairs of radios, and you can use either one. Choose the pair that you reserved:</p>
+<ul>
+<li><b>nuc1 (rx) and nuc2 (tx)</b>: <code>nuc1</code> is the receiver and <code>nuc2</code> is the transmitter</li>
+<li><b>nuc3 (rx) and nuc4 (tx)</b>: <code>nuc3</code> is the receiver and <code>nuc4</code> is the transmitter</li>
+</ul>
+<br>
+  <p>At your reserved time, click "Next", select your project, and finish starting the experiment.</p>
+  <p>Wait until the experiment is ready. Then, click on "List View" to get the SSH login details for the two nodes. For both pairs, the receiver node is listed as <code>rx</code> and the transmitter node is listed as <code>tx</code>.</p>
+  <p>Log in to each node in its own terminal. Then, on each node, switch to the root user:</p>
+<pre><code># runs on the receiver node and on the transmitter node
+sudo -i
+</code></pre>
+<br>
+  <p>The cable between the two radios is connected through an attenuator, a device that makes the signal weaker. Run this command to set how much weaker the signal should be (you can paste it all at once):</p>
+<pre><code># runs on the transmitter node
+for i in $(/usr/local/etc/emulab/tmcc attenuatorlist | cut -d: -f1 | tr ',' ' '); do
+  /usr/local/etc/emulab/tmcc attenuator $i 25
+done
+</code></pre>
+<br>
+  <p>The two pairs of radios on POWDER are not completely isolated from one another. If you are using <code>nuc3</code> and <code>nuc4</code>, use 2420 MHz instead of 2400 MHz throughout this experiment, for both the transmitter and the receiver: replace <code>2400</code> with <code>2420</code> wherever a command has <code>--freq</code>, and add <code>--freq 2420e6</code> to every transmit command that does not have <code>--freq</code>. This way, a group using <code>nuc1</code> and <code>nuc2</code> at the same time will not affect your results.</p>
+</div>
 
 ### Check the B210s
 
 On each node, list the UHD devices:
 
 ```bash
-# runs on node1-1 and on node1-2
+# runs on the receiver node and on the transmitter node
 uhd_find_devices
 ```
 
@@ -228,33 +273,37 @@ Device Address:
     type: b200
 ```
 
-### Install the lab software
+### Get the experiment files
 
-On both nodes, get the lab scripts:
+On both nodes, get the experiment files:
 
 ```bash
-# runs on node1-1 and on node1-2
+# runs on the receiver node and on the transmitter node
 git clone https://github.com/teaching-on-testbeds/ofdm.git /root/ofdm
 ```
 
 The OFDM scope uses [Bokeh](https://bokeh.org/) to draw plots in your browser. On the receiver node only, install the Python virtual environment tools:
 
 ```bash
-# runs on node1-1
+# runs on the receiver node
 rm -rf /var/lib/apt/lists/*
 apt update
 apt -y install python3-venv
 ```
 
-> [!NOTE]
-> `apt update` may warn that it failed to fetch from `repo-i.orbit-lab.org` (a certificate problem on the testbed's own package server). You can ignore that warning, as long as `python3-venv` installs.
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Package warnings</h4>
+<blockquote>
+<p><strong>Note:</strong> <code>apt update</code> may warn that it failed to fetch from <code>repo-i.orbit-lab.org</code> (a certificate problem on the testbed's own package server). You can ignore that warning, as long as <code>python3-venv</code> installs.</p>
+</blockquote>
+</div>
 
 Then create a virtual environment that can also use the GNU Radio and UHD packages from the disk image, and install Bokeh in it:
 
 ```bash
-# runs on node1-1
+# runs on the receiver node
 python3 -m venv --system-site-packages /root/ofdm-venv
-/root/ofdm-venv/bin/pip install bokeh==3.10.0
+/root/ofdm-venv/bin/pip install bokeh "numpy<2"
 ```
 
 ### Start the OFDM scope
@@ -262,7 +311,7 @@ python3 -m venv --system-site-packages /root/ofdm-venv
 On the receiver node, start the OFDM scope:
 
 ```bash
-# runs on node1-1
+# runs on the receiver node
 cd /root/ofdm/src
 /root/ofdm-venv/bin/python -m bokeh serve ofdm_scope.py --port 5006 \
   --allow-websocket-origin=localhost:5006 \
@@ -277,7 +326,7 @@ Leave it running in this terminal. The output should include `Bokeh app running 
 On the transmitter node, start the transmitter with the default settings (1 MS/s, N = 64, all subcarriers on):
 
 ```bash
-# runs on node1-2
+# runs on the transmitter node
 cd /root/ofdm/src
 python3 ofdm_tx.py --freq 2400e6
 ```
@@ -304,22 +353,34 @@ Subcarriers that are off are sent as zeros; the preamble always uses all of them
 
 ### Forward the web port
 
-Open another terminal on your workstation. Forward the OFDM scope's port through the sandbox console to `node1-1`:
+Open another terminal on your workstation, and forward the OFDM scope's port from the receiver node.
 
-```bash
-# runs on your workstation
+<div class="cosmos-specific">
+  <h4>COSMOS-specific instructions: Forward the web port</h4>
+<pre><code># runs on your workstation
 ssh -i ~/.ssh/id_ed25519_cosmos -N \
   -L 5006:node1-1.sb5.cosmos-lab.org:5006 \
   YOUR_USERNAME@sb5.cosmos-lab.org
-```
+</code></pre>
+<br>
+</div>
+
+<div class="powder-specific">
+  <h4>POWDER-specific instructions: Forward the web port</h4>
+<p>Find the SSH command for the <code>rx</code> node in the "List View", which looks like <code>ssh USERNAME@HOSTNAME</code>. Then, run the following command, using the username and hostname from the portal in place of <code>USERNAME</code> and <code>HOSTNAME</code>:</p>
+<pre><code># runs on your workstation
+ssh -N -L 5006:127.0.0.1:5006 USERNAME@HOSTNAME
+</code></pre>
+<br>
+</div>
 
 Keep this SSH session open. Visit [http://localhost:5006/ofdm_scope](http://localhost:5006/ofdm_scope) in a browser. Open only one browser tab with the scope, since every tab shows (and controls) the same receiver.
 
-The left side of the page has the receiver controls. **The sample rate and FFT size N must match the transmitter's**: whenever you restart the transmitter with a different `--samp-rate` or `--fft-len`, set the same values here. The other controls change how `node1-1` processes what it receives. The line at the top of the page shows the measured CFO and an SNR estimate once the receiver has found an OFDM frame. Use **Pause display** to freeze the plots when you want to take a screenshot.
+The left side of the page has the receiver controls. **The sample rate and FFT size N must match the transmitter's**: whenever you restart the transmitter with a different `--samp-rate` or `--fft-len`, set the same values here. The other controls change how the receiver node processes what it receives. The line at the top of the page shows the measured CFO and an SNR estimate once the receiver has found an OFDM frame. Use **Pause display** to freeze the plots when you want to take a screenshot.
 
 ![](images/ofdm-scope.png)
 
-With the default TX gain (85 dB) and RX gain (60 dB), the SNR on sb5 is about 30 dB. Leave them there unless the instructions say otherwise.
+With the default TX gain (85 dB) and RX gain (60 dB), the SNR on sb5 and on POWDER is about 30 dB. Leave them there unless the instructions say otherwise.
 
 ### Part 1: OFDM is a time-frequency grid
 
@@ -330,7 +391,7 @@ With the transmitter running with the default settings, you should see a flat-to
 Now stop the transmitter (`Ctrl+C`) and start it again with only one subcarrier on:
 
 ```bash
-# runs on node1-2
+# runs on the transmitter node
 python3 ofdm_tx.py --subcarriers 5
 ```
 
@@ -351,7 +412,7 @@ Now go back to the default settings (1 MS/s, N = 64, all subcarriers on), and lo
 Finally, run the transmitter with a short word, for example:
 
 ```bash
-# runs on node1-2
+# runs on the transmitter node
 python3 ofdm_tx.py --text NYU
 ```
 
@@ -366,7 +427,7 @@ Open the **2. Orthogonality** tab. In this part, the subcarriers are only 125 kS
 **Step 1: see orthogonality.** Run the transmitter with one subcarrier on:
 
 ```bash
-# runs on node1-2
+# runs on the transmitter node
 python3 ofdm_tx.py --samp-rate 125e3 --fft-len 512 --subcarriers 5
 ```
 
@@ -387,7 +448,7 @@ Now run the transmitter with `--subcarriers 5,6`, then `--subcarriers 4,5,6`, an
 For example, if C = +50 Hz and the target is ε = 0.25, that is 2400 MHz + 61 Hz − 50 Hz = 2400 MHz + 11 Hz:
 
 ```bash
-# runs on node1-2
+# runs on the transmitter node
 python3 ofdm_tx.py --freq 2400.000011e6 --samp-rate 125e3 --fft-len 512 --subcarriers 5
 ```
 
@@ -439,4 +500,4 @@ Finally, restart the transmitter with the same `--freq`, the default TX gain, an
 
 ### Stop the experiment
 
-Stop the transmitter and the OFDM scope with `Ctrl+C` in their terminals, and press `Ctrl+C` in the workstation terminal that runs the SSH port forwarding. The next `omf load` will replace the nodes' disk contents, so copy any results you want to keep before your reservation ends.
+Stop the transmitter and the OFDM scope with `Ctrl+C` in their terminals, and press `Ctrl+C` in the workstation terminal that runs the SSH port forwarding. The nodes' disk contents will not be saved, so copy any results you want to keep before your reservation ends.
